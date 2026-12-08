@@ -1,0 +1,241 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 860" width="1200" height="860" font-family="Segoe UI, Arial, sans-serif">
+  <defs>
+    <style>
+      .bg { fill: #f8fafc; }
+      .card { fill: #ffffff; stroke: #cbd5e1; stroke-width: 2; rx: 10; }
+      .esp-body { fill: #1e293b; stroke: #0f172a; stroke-width: 2.5; rx: 12; }
+      .title-bar { fill: #0f172a; }
+      .hdr { font-size: 15px; font-weight: 700; fill: #0f172a; }
+      .subhdr { font-size: 11px; font-weight: 600; fill: #475569; }
+      .pin-lbl { font-size: 11px; font-weight: 700; fill: #f8fafc; font-family: Consolas, monospace; }
+      .mod-pin { font-size: 11px; font-weight: 600; fill: #1e293b; font-family: Consolas, monospace; }
+      .net-lbl { font-size: 10px; font-weight: 700; font-family: Consolas, monospace; }
+      .warn-lbl { font-size: 10px; font-weight: 700; fill: #b91c1c; }
+      .note-txt { font-size: 11px; fill: #334155; }
+      .wire { fill: none; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+      .vcc { stroke: #dc2626; }
+      .gnd { stroke: #78350f; }
+      .spi-cs { stroke: #0d9488; }
+      .spi-dc { stroke: #2563eb; }
+      .spi-mosi { stroke: #7c3aed; }
+      .spi-sck { stroke: #ea580c; }
+      .joy1-x { stroke: #ea580c; }
+      .joy1-y { stroke: #ca8a04; }
+      .joy1-sw { stroke: #16a34a; }
+      .joy2-x { stroke: #d97706; }
+      .joy2-y { stroke: #059669; }
+      .joy2-sw { stroke: #475569; }
+      .key-b5 { stroke: #7c3aed; }
+      .key-b4 { stroke: #2563eb; }
+      .key-b2 { stroke: #ea580c; }
+      .key-b3 { stroke: #16a34a; }
+      .key-b1 { stroke: #dc2626; }
+    </style>
+  </defs>
+
+  <!-- Fondo -->
+  <rect class="bg" x="0" y="0" width="1200" height="860" />
+
+  <!-- Encabezado -->
+  <rect class="title-bar" x="0" y="0" width="1200" height="42" />
+  <text x="24" y="26" fill="#ffffff" font-size="17" font-weight="700">ESQUEMATICO ELECTRICO — TEACH PENDANT HMI (ESP-WROOM-32, 30 PINES)</text>
+  <text x="1176" y="26" fill="#94a3b8" font-size="12" text-anchor="end">Brazo Robotico 4-DOF | MicroPython</text>
+
+  <!-- ========================================================= -->
+  <!-- BUSES COMUNES DE ALIMENTACION (ROJO 3.3V / MARRON GND)    -->
+  <!-- ========================================================= -->
+  <!-- Bus 3.3V (x=395, y=155..705 -> horizontal x=395..835 -> sub-ramal joysticks) -->
+  <polyline class="wire vcc" points="445,155 395,155 395,705 835,705 835,385 870,385" />
+  <polyline class="wire vcc" points="835,585 870,585" />
+  <circle cx="395" cy="155" r="3.5" fill="#dc2626" />
+  <circle cx="835" cy="585" r="3.5" fill="#dc2626" />
+
+  <!-- Bus GND (x=378, y=189..722 -> horizontal x=378..850 -> sub-ramal joysticks) -->
+  <polyline class="wire gnd" points="445,189 378,189 378,722 850,722 850,360 870,360" />
+  <polyline class="wire gnd" points="850,560 870,560" />
+  <circle cx="378" cy="189" r="3.5" fill="#78350f" />
+  <circle cx="850" cy="560" r="3.5" fill="#78350f" />
+
+  <!-- ========================================================= -->
+  <!-- MODULO 1 (IZQ ARRIBA): PANTALLA TFT 2.8" TPM408-2.8       -->
+  <!-- ========================================================= -->
+  <rect class="card" x="35" y="75" width="275" height="330" />
+  <rect x="35" y="75" width="275" height="38" fill="#fef2f2" stroke="#fca5a5" stroke-width="1.5" rx="8" />
+  <text class="hdr" x="50" y="99">PANTALLA TFT 2.8" (320x240)</text>
+  <text class="subhdr" x="50" y="128">Controlador: TPM408-2.8 | SPI2 (Mode 0)</text>
+
+  <!-- Pines TFT (derecho x=310) -->
+  <text class="mod-pin" x="298" y="159" text-anchor="end">VCC (3.3V)</text>
+  <text class="mod-pin" x="298" y="189" text-anchor="end">GND</text>
+  <text class="mod-pin" x="298" y="219" text-anchor="end">CS</text>
+  <text class="mod-pin" x="298" y="249" text-anchor="end">RESET (a 3.3V)</text>
+  <text class="mod-pin" x="298" y="279" text-anchor="end">DC</text>
+  <text class="mod-pin" x="298" y="309" text-anchor="end">SDI (MOSI)</text>
+  <text class="mod-pin" x="298" y="339" text-anchor="end">SCK</text>
+  <text class="mod-pin" x="298" y="369" text-anchor="end">LED (a 3.3V)</text>
+  <text class="subhdr" x="50" y="393">NC: SDO(MISO), T_CLK..T_IRQ, SD_*</text>
+
+  <!-- Cables TFT -> Bus / ESP32 -->
+  <polyline class="wire vcc" points="310,155 395,155" />
+  <circle cx="395" cy="155" r="3.5" fill="#dc2626" />
+  <polyline class="wire gnd" points="310,185 378,185" />
+  <circle cx="378" cy="185" r="3.5" fill="#78350f" />
+  <polyline class="wire spi-cs" points="310,215 362,215 362,393 445,393" />
+  <polyline class="wire vcc" points="310,245 395,245" />
+  <circle cx="395" cy="245" r="3.5" fill="#dc2626" />
+  <polyline class="wire spi-dc" points="310,275 410,275 410,257 445,257" />
+  <polyline class="wire spi-mosi" points="310,305 332,305 332,631 445,631" />
+  <polyline class="wire spi-sck" points="310,335 347,335 347,427 445,427" />
+  <polyline class="wire vcc" points="310,365 395,365" />
+  <circle cx="395" cy="365" r="3.5" fill="#dc2626" />
+
+  <!-- ========================================================= -->
+  <!-- CUADRO DE NOTAS Y LEYENDA (IZQ ABAJO)                     -->
+  <!-- ========================================================= -->
+  <rect class="card" x="35" y="430" width="275" height="255" />
+  <text class="hdr" x="50" y="456">CRITERIOS Y ADVERTENCIAS</text>
+  <text class="note-txt" x="50" y="480">1. Joysticks alimentados a 3.3V (no 5V)</text>
+  <text class="note-txt" x="50" y="498">   para no saturar ni danar el ADC.</text>
+  <text class="note-txt" x="50" y="520">2. Ejes solo en ADC1 (D32-D35) para</text>
+  <text class="note-txt" x="50" y="538">   mantener compatibilidad con Wi-Fi.</text>
+  <text class="warn-lbl" x="50" y="562">3. D12 LIBRE: pin strapping (MTDI);</text>
+  <text class="warn-lbl" x="50" y="578">   con PULL_UP bloquea el arranque.</text>
+  <text class="note-txt" x="50" y="600">4. D34/D35: solo entrada sin pull-up</text>
+  <text class="note-txt" x="50" y="618">   interno (no conectar pulsadores SW).</text>
+  <text class="note-txt" x="50" y="640">5. RX0/TX0 reservados para consola USB.</text>
+  <text class="note-txt" x="50" y="662">6. Joy 1 montado 180 deg (4095 - raw).</text>
+
+  <!-- ========================================================= -->
+  <!-- MODULO CENTRAL: ESP-WROOM-32 DEVKIT (30 PINES)            -->
+  <!-- ========================================================= -->
+  <!-- Conector USB-C arriba -->
+  <rect x="565" y="78" width="70" height="34" rx="6" fill="#94a3b8" stroke="#334155" stroke-width="2" />
+  <text x="600" y="99" fill="#0f172a" font-size="11" font-weight="700" text-anchor="middle">USB-C</text>
+
+  <!-- Cuerpo ESP32 -->
+  <rect class="esp-body" x="445" y="108" width="310" height="572" />
+  <rect x="520" y="340" width="160" height="175" rx="6" fill="#475569" stroke="#94a3b8" stroke-width="1.5" />
+  <text x="600" y="418" fill="#f8fafc" font-size="14" font-weight="700" text-anchor="middle">ESP-WROOM-32</text>
+  <text x="600" y="438" fill="#cbd5e1" font-size="11" text-anchor="middle">Wi-Fi / BLE MCU</text>
+  <text x="600" y="456" fill="#cbd5e1" font-size="11" text-anchor="middle">DevKit 30 Pines</text>
+  <!-- Antena PCB -->
+  <rect x="520" y="618" width="160" height="56" rx="4" fill="#0f172a" stroke="#64748b" stroke-width="1" />
+  <text x="600" y="650" fill="#94a3b8" font-size="11" font-weight="700" text-anchor="middle">ANTENA PCB</text>
+
+  <!-- Pines Columna Izquierda (1..15) y Derecha (1..15) -->
+  <!-- y = 155 + i*34 -->
+  <!-- Izquierda -->
+  <g>
+    <circle cx="445" cy="155" r="4" fill="#dc2626" /><text class="pin-lbl" x="456" y="159">3V3</text>
+    <circle cx="445" cy="189" r="4" fill="#78350f" /><text class="pin-lbl" x="456" y="193">GND</text>
+    <circle cx="445" cy="223" r="4" fill="#64748b" /><text class="pin-lbl" x="456" y="227">D15</text>
+    <circle cx="445" cy="257" r="4" fill="#2563eb" /><text class="pin-lbl" x="456" y="261">D2</text>
+    <circle cx="445" cy="291" r="4" fill="#64748b" /><text class="pin-lbl" x="456" y="295">D4</text>
+    <circle cx="445" cy="325" r="4" fill="#16a34a" /><text class="pin-lbl" x="456" y="329">D16</text>
+    <circle cx="445" cy="359" r="4" fill="#dc2626" /><text class="pin-lbl" x="456" y="363">D17</text>
+    <circle cx="445" cy="393" r="4" fill="#0d9488" /><text class="pin-lbl" x="456" y="397">D5</text>
+    <circle cx="445" cy="427" r="4" fill="#ea580c" /><text class="pin-lbl" x="456" y="431">D18</text>
+    <circle cx="445" cy="461" r="4" fill="#64748b" /><text class="pin-lbl" x="456" y="465">D19</text>
+    <circle cx="445" cy="495" r="4" fill="#64748b" /><text class="pin-lbl" x="456" y="499">D21</text>
+    <circle cx="445" cy="529" r="4" fill="#475569" /><text class="pin-lbl" x="456" y="533">RX0</text>
+    <circle cx="445" cy="563" r="4" fill="#475569" /><text class="pin-lbl" x="456" y="567">TX0</text>
+    <circle cx="445" cy="597" r="4" fill="#64748b" /><text class="pin-lbl" x="456" y="601">D22</text>
+    <circle cx="445" cy="631" r="4" fill="#7c3aed" /><text class="pin-lbl" x="456" y="635">D23</text>
+  </g>
+
+  <!-- Derecha -->
+  <g>
+    <circle cx="755" cy="155" r="4" fill="#64748b" /><text class="pin-lbl" x="744" y="159" text-anchor="end">VIN</text>
+    <circle cx="755" cy="189" r="4" fill="#78350f" /><text class="pin-lbl" x="744" y="193" text-anchor="end">GND</text>
+    <circle cx="755" cy="223" r="4" fill="#7c3aed" /><text class="pin-lbl" x="744" y="227" text-anchor="end">D13</text>
+    <circle cx="755" cy="257" r="4" fill="#ef4444" /><text class="pin-lbl" x="744" y="261" text-anchor="end" fill="#fca5a5">D12 (X)</text>
+    <circle cx="755" cy="291" r="4" fill="#2563eb" /><text class="pin-lbl" x="744" y="295" text-anchor="end">D14</text>
+    <circle cx="755" cy="325" r="4" fill="#ea580c" /><text class="pin-lbl" x="744" y="329" text-anchor="end">D27</text>
+    <circle cx="755" cy="359" r="4" fill="#475569" /><text class="pin-lbl" x="744" y="363" text-anchor="end">D26</text>
+    <circle cx="755" cy="393" r="4" fill="#16a34a" /><text class="pin-lbl" x="744" y="397" text-anchor="end">D25</text>
+    <circle cx="755" cy="427" r="4" fill="#ca8a04" /><text class="pin-lbl" x="744" y="431" text-anchor="end">D33</text>
+    <circle cx="755" cy="461" r="4" fill="#ea580c" /><text class="pin-lbl" x="744" y="465" text-anchor="end">D32</text>
+    <circle cx="755" cy="495" r="4" fill="#059669" /><text class="pin-lbl" x="744" y="499" text-anchor="end">D35</text>
+    <circle cx="755" cy="529" r="4" fill="#d97706" /><text class="pin-lbl" x="744" y="533" text-anchor="end">D34</text>
+    <circle cx="755" cy="563" r="4" fill="#64748b" /><text class="pin-lbl" x="744" y="567" text-anchor="end">VN</text>
+    <circle cx="755" cy="597" r="4" fill="#64748b" /><text class="pin-lbl" x="744" y="601" text-anchor="end">VP</text>
+    <circle cx="755" cy="631" r="4" fill="#64748b" /><text class="pin-lbl" x="744" y="635" text-anchor="end">EN</text>
+  </g>
+
+  <!-- ========================================================= -->
+  <!-- MODULO 2 (DER ARRIBA): TECLADO 5 BOTONES ZRX-543          -->
+  <!-- ========================================================= -->
+  <rect class="card" x="870" y="75" width="295" height="205" />
+  <rect x="870" y="75" width="295" height="34" fill="#f0fdf4" stroke="#86efac" stroke-width="1.5" rx="8" />
+  <text class="hdr" x="884" y="97">TECLADO MEMBRANA (ZRX-543)</text>
+
+  <text class="mod-pin" x="882" y="130">Pin 1 Comun (GND) [Marron]</text>
+  <text class="mod-pin" x="882" y="156">Pin 2 B5 Verde (OK/Vel)</text>
+  <text class="mod-pin" x="882" y="182">Pin 3 B4 Ama.3 (Atras)</text>
+  <text class="mod-pin" x="882" y="208">Pin 4 B2 Ama.1 (Home)</text>
+  <text class="mod-pin" x="882" y="234">Pin 5 B3 Ama.2 (Iman)</text>
+  <text class="mod-pin" x="882" y="260">Pin 6 B1 Rojo  (STOP)</text>
+
+  <!-- Cables Teclado -> ESP32 -->
+  <polyline class="wire gnd" points="870,126 785,126 785,189 755,189" />
+  <polyline class="wire key-b5" points="870,152 798,152 798,223 755,223" />
+  <polyline class="wire key-b4" points="870,178 812,178 812,291 755,291" />
+  <polyline class="wire key-b2" points="870,204 826,204 826,325 755,325" />
+  <!-- B3 (D16) y B1 (D17) rodean por arriba sin cruzar la placa -->
+  <polyline class="wire key-b3" points="870,230 842,230 842,66 432,66 432,325 445,325" />
+  <polyline class="wire key-b1" points="870,256 855,256 855,54 420,54 420,359 445,359" />
+
+  <!-- ========================================================= -->
+  <!-- MODULO 3 (DER MEDIO): JOYSTICK 1 IZQUIERDO (HW-504)       -->
+  <!-- ========================================================= -->
+  <rect class="card" x="870" y="305" width="295" height="175" />
+  <rect x="870" y="305" width="295" height="34" fill="#eff6ff" stroke="#93c5fd" stroke-width="1.5" rx="8" />
+  <text class="hdr" x="884" y="327">JOYSTICK 1 IZQ. (HW-504, 180 deg)</text>
+
+  <text class="mod-pin" x="882" y="364">GND  (a GND comun)</text>
+  <text class="mod-pin" x="882" y="389">+5V  (alimentado a 3.3V)</text>
+  <text class="mod-pin" x="882" y="414">VRx  (ADC1, inv) -&gt; D32</text>
+  <text class="mod-pin" x="882" y="439">VRy  (ADC1, inv) -&gt; D33</text>
+  <text class="mod-pin" x="882" y="464">SW   (PULL_UP)   -&gt; D25</text>
+
+  <polyline class="wire joy1-x" points="870,410 806,410 806,461 755,461" />
+  <polyline class="wire joy1-y" points="870,435 792,435 792,427 755,427" />
+  <polyline class="wire joy1-sw" points="870,460 778,460 778,393 755,393" />
+
+  <!-- ========================================================= -->
+  <!-- MODULO 4 (DER ABAJO): JOYSTICK 2 DERECHO (HW-504)         -->
+  <!-- ========================================================= -->
+  <rect class="card" x="870" y="505" width="295" height="175" />
+  <rect x="870" y="505" width="295" height="34" fill="#eff6ff" stroke="#93c5fd" stroke-width="1.5" rx="8" />
+  <text class="hdr" x="884" y="527">JOYSTICK 2 DER. (HW-504)</text>
+
+  <text class="mod-pin" x="882" y="564">GND  (a GND comun)</text>
+  <text class="mod-pin" x="882" y="589">+5V  (alimentado a 3.3V)</text>
+  <text class="mod-pin" x="882" y="614">VRx  (ADC1)    -&gt; D34</text>
+  <text class="mod-pin" x="882" y="639">VRy  (ADC1)    -&gt; D35</text>
+  <text class="mod-pin" x="882" y="664">SW   (PULL_UP) -&gt; D26</text>
+
+  <polyline class="wire joy2-x" points="870,610 818,610 818,529 755,529" />
+  <polyline class="wire joy2-y" points="870,635 800,635 800,495 755,495" />
+  <polyline class="wire joy2-sw" points="870,660 768,660 768,359 755,359" />
+
+  <!-- ========================================================= -->
+  <!-- CAJETIN INFERIOR DE LEYENDA                               -->
+  <!-- ========================================================= -->
+  <rect class="card" x="35" y="750" width="1130" height="86" />
+  <text class="hdr" x="55" y="776">LEYENDA DE SENALES Y CONFIGURACION VERIFICADA</text>
+
+  <line class="wire vcc" x1="55" y1="802" x2="90" y2="802" />
+  <text class="note-txt" x="98" y="806">3.3V Alimentacion (Rojo)</text>
+
+  <line class="wire gnd" x1="275" y1="802" x2="310" y2="802" />
+  <text class="note-txt" x="318" y="806">GND Tierra comun (Marron)</text>
+
+  <line class="wire spi-dc" x1="505" y1="802" x2="540" y2="802" />
+  <text class="note-txt" x="548" y="806">SPI2 TFT (D2, D5, D18, D23)</text>
+
+  <line class="wire joy1-sw" x1="760" y1="802" x2="795" y2="802" />
+  <text class="note-txt" x="803" y="806">Botones / SW (PULL_UP, activo LOW)</text>
+
+  <text class="subhdr" x="55" y="826">Pantalla: SPI(2) 20 MHz Mode 0 | MADCTL=0xA0 | INVOFF (0x20) | RGB | Arranque autonomo en flash: /main.py -&gt; mando_main.py</text>
+</svg>

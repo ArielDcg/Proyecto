@@ -12,6 +12,8 @@ Sistema de control e interfaz física (**Teach Pendant**) para un **brazo robót
 
 ## 1. Diagrama de Conexiones — `ESP-WROOM-32` (Mando HMI)
 
+![Esquemático eléctrico del Teach Pendant ESP-WROOM-32](docs/esquematico_teach_pendant.svg)
+
 Vista superior de la placa (`30 pines`) con el conector **USB-C arriba** y la **antena Wi-Fi abajo**:
 
 ```text
@@ -66,12 +68,12 @@ Vista superior de la placa (`30 pines`) con el conector **USB-C arriba** y la **
 | :-: | :--- | :-: | :--- | :--- |
 | 1 | `VIN` | — | *Libre (`5V` USB)* | **No usar** para los módulos (el ADC del ESP32 es de `3.3V`) |
 | 2 | **`GND`** | — | **Teclado Pin 1 — Común (`GND`)** | Cable marrón del conector `ZRX-543` |
-| 3 | **`D13`** | `13` | **Teclado `B5`** (Verde, abajo) | `INPUT_PULLUP` — `OK / Ejecutar` y velocidad `x1/x2/x5` |
+| 3 | **`D13`** | `13` | **Teclado `B5`** (Verde, abajo) | `INPUT_PULLUP` — `OK / Ejecutar` y velocidad `x1/x2/x5/x10` |
 | 4 | `D12` | `12` | ⚠️ **NO USAR** | Pin *strapping* (`MTDI`): un `PULL_UP` impide el arranque |
 | 5 | **`D14`** | `14` | **Teclado `B4`** (Amarillo 3, junto al verde) | `INPUT_PULLUP` — `Atrás / Volver al Menú` |
 | 6 | **`D27`** | `27` | **Teclado `B2`** (Amarillo 1, junto al rojo) | `INPUT_PULLUP` — `Home Operativo` (`H 25.0`) |
 | 7 | **`D26`** | `26` | **Joystick 2 (Derecho) → `SW`** | `INPUT_PULLUP` — Alterna `PHI ↔ Q4` (Cart.) / `Q4=0°` (Ang.) |
-| 8 | **`D25`** | `25` | **Joystick 1 (Izquierdo) → `SW`** | `INPUT_PULLUP` — Velocidad `x1/x2/x5` / `OK` en Menú |
+| 8 | **`D25`** | `25` | **Joystick 1 (Izquierdo) → `SW`** | `INPUT_PULLUP` — Velocidad `x1/x2/x5/x10` / `OK` en Menú |
 | 9 | **`D33`** | `33` | **Joystick 1 (Izquierdo) → `VRy`** | `ADC1_CH5` (`ATTN_11DB`), **invertido (`4095 - raw`)** |
 | 10 | **`D32`** | `32` | **Joystick 1 (Izquierdo) → `VRx`** | `ADC1_CH4` (`ATTN_11DB`), **invertido (`4095 - raw`)** |
 | 11 | **`D35`** | `35` | **Joystick 2 (Derecho) → `VRy`** | `ADC1_CH7` (`ATTN_11DB`), normal *(solo entrada, sin `PULL_UP`)* |
@@ -115,10 +117,26 @@ Definidos en [`brazo_esp32s3/main.py`](brazo_esp32s3/main.py):
 
 ---
 
-## 5. Estructura del Repositorio y Carga en Thonny
+## 5. Documentación Técnica y Académica (`docs/`)
+
+| Documento | Contenido principal |
+| :--- | :--- |
+| [`docs/esquematico_teach_pendant.svg`](docs/esquematico_teach_pendant.svg) | Esquemático eléctrico vectorial de la `ESP-WROOM-32` y periféricos del mando |
+| [`docs/01_guia_teach_pendant_y_esquematico.md`](docs/01_guia_teach_pendant_y_esquematico.md) | Guía de implementación, montaje, carga en flash y manual de las 3 interfaces |
+| [`docs/02_arquitectura_codigo_y_librerias.md`](docs/02_arquitectura_codigo_y_librerias.md) | Arquitectura por capas, librerías de MicroPython, código comentado y resumen para diapositivas |
+| [`docs/03_resultados_dificultades_y_conclusiones.md`](docs/03_resultados_dificultades_y_conclusiones.md) | Resultados obtenidos, 7 dificultades resueltas, conclusiones y viabilidad académica |
+
+---
+
+## 6. Estructura del Repositorio y Carga en Thonny
 
 ```text
 Proyecto/
+├── docs/                     # Documentacion tecnica y esquematico para entrega final
+│   ├── esquematico_teach_pendant.svg
+│   ├── 01_guia_teach_pendant_y_esquematico.md
+│   ├── 02_arquitectura_codigo_y_librerias.md
+│   └── 03_resultados_dificultades_y_conclusiones.md
 ├── mando_esp32/              # Firmware del mando (subir contenido a / de la ESP-WROOM-32)
 │   ├── main.py               # Auto-arranque al encender (llama mando_main.main())
 │   ├── mando_main.py         # Menu + Calibracion + Mov. Angular + Mov. Cartesiano

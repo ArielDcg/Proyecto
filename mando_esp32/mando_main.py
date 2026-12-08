@@ -72,7 +72,7 @@ MAX_DEG = (175.0, 135.0, 160.0, 100.0)
 HOME_OP_DEG   = (-90.0, 90.0, -90.0, 90.0)
 HOME_ZERO_DEG = (0.0, 0.0, 0.0, 0.0)
 
-MULTS = (1, 2, 5)
+MULTS = (1, 2, 5, 10)
 
 
 # =====================================================================
@@ -268,12 +268,18 @@ class MandoTFT:
         if w <= 0 or h <= 0:
             return
         self.set_window(x, y, x + w - 1, y + h - 1)
-        row = struct.pack(">H", color) * w
+        px = struct.pack(">H", color)
+        chunk_h = min(h, max(1, 512 // w))
+        chunk = px * (w * chunk_h)
         if self.cs:
             self.cs.off()
         self.dc.on()
-        for _ in range(h):
-            self.spi.write(row)
+        rem = h
+        while rem >= chunk_h:
+            self.spi.write(chunk)
+            rem -= chunk_h
+        if rem > 0:
+            self.spi.write(px * (w * rem))
         if self.cs:
             self.cs.on()
 
@@ -304,37 +310,67 @@ class MandoTFT:
         self.vline(x + w - 1, y, h, color)
 
     def line(self, x0, y0, x1, y1, color, thickness=1):
-        """Segmento con algoritmo de Bresenham entero (reciclado de st7789.py)."""
+        """Segmento rapido por tramos horizontales/verticales (Bresenham agrupado)."""
         x0, y0 = int(round(x0)), int(round(y0))
         x1, y1 = int(round(x1)), int(round(y1))
         thickness = max(1, int(thickness))
-        if thickness == 1:
-            if y0 == y1:
-                self.hline(min(x0, x1), y0, abs(x1 - x0) + 1, color)
-                return
-            if x0 == x1:
-                self.vline(x0, min(y0, y1), abs(y1 - y0) + 1, color)
-                return
+        half = thickness // 2
+        if y0 == y1:
+            self.fill_rect(min(x0, x1), y0 - half, abs(x1 - x0) + 1, thickness, color)
+            return
+        if x0 == x1:
+            self.fill_rect(x0 - half, min(y0, y1), thickness, abs(y1 - y0) + 1, color)
+            return
+
         dx = abs(x1 - x0)
-        dy = -abs(y1 - y0)
+        dy = abs(y1 - y0)
         sx = 1 if x0 < x1 else -1
         sy = 1 if y0 < y1 else -1
-        err = dx + dy
-        half = thickness // 2
-        while True:
-            if thickness == 1:
-                self.pixel(x0, y0, color)
-            else:
-                self.fill_rect(x0 - half, y0 - half, thickness, thickness, color)
-            if x0 == x1 and y0 == y1:
-                break
-            e2 = 2 * err
-            if e2 >= dy:
-                err += dy
-                x0 += sx
-            if e2 <= dx:
-                err += dx
-                y0 += sy
+
+        if dx >= dy:
+            # Agrupar pixeles consecutivos sobre la misma fila Y -> pocos fill_rect
+            err = dx - dy
+            run_x = x0
+            cur_y = y0
+            while True:
+                if x0 == x1 and y0 == y1:
+                    self.fill_rect(min(run_x, x0), cur_y - half, abs(x0 - run_x) + 1, thickness, color)
+                    break
+                e2 = 2 * err
+                nx, ny = x0, y0
+                if e2 > -dy:
+                    err -= dy
+                    nx += sx
+                if e2 < dx:
+                    err += dx
+                    ny += sy
+                if ny != cur_y:
+                    self.fill_rect(min(run_x, x0), cur_y - half, abs(x0 - run_x) + 1, thickness, color)
+                    run_x = nx
+                    cur_y = ny
+                x0, y0 = nx, ny
+        else:
+            # Agrupar pixeles consecutivos sobre la misma columna X -> pocos fill_rect
+            err = dy - dx
+            cur_x = x0
+            run_y = y0
+            while True:
+                if x0 == x1 and y0 == y1:
+                    self.fill_rect(cur_x - half, min(run_y, y0), thickness, abs(y0 - run_y) + 1, color)
+                    break
+                e2 = 2 * err
+                nx, ny = x0, y0
+                if e2 > -dx:
+                    err -= dx
+                    ny += sy
+                if e2 < dy:
+                    err += dy
+                    nx += sx
+                if nx != cur_x:
+                    self.fill_rect(cur_x - half, min(run_y, y0), thickness, abs(y0 - run_y) + 1, color)
+                    cur_x = nx
+                    run_y = ny
+                x0, y0 = nx, ny
 
     def draw_circle(self, x0, y0, r, color):
         x0, y0, r = int(x0), int(y0), int(r)
@@ -366,6 +402,14 @@ class MandoTFT:
     def fill_circle(self, x0, y0, r, color):
         x0, y0, r = int(x0), int(y0), int(r)
         if r < 0:
+            return
+        if r <= 1:
+            self.fill_rect(x0 - r, y0 - r, 2 * r + 1, 2 * r + 1, color)
+            return
+        if r <= 4:
+            # Cruz de 2 rectangulos: aspecto circular con 9x menos transacciones SPI
+            self.fill_rect(x0 - r + 1, y0 - r, 2 * r - 1, 2 * r + 1, color)
+            self.fill_rect(x0 - r, y0 - r + 1, 2 * r + 1, 2 * r - 1, color)
             return
         self.vline(x0, y0 - r, 2 * r + 1, color)
         f, ddf_x, ddf_y = 1 - r, 1, -2 * r
@@ -583,12 +627,24 @@ class MandoView:
         self.tft = tft
         self.kin = kin
         self._last_screen = None
-        self._last_hdr_sig = None
+        self._hdr_title = None
+        self._hdr_mult = None
+        self._hdr_iman = None
         self._last_footer_sig = None
-        self._last_menu_sig = None
-        self._last_cal_sig = None
-        self._last_ang_sig = None
-        self._last_cart_sig = None
+        self._menu_cursor = None
+        self._menu_pose_sig = None
+        self._cal_cursor = None
+        self._cal_q_sig = None
+        self._cal_status_sig = None
+        self._ang_q_sig = [None, None, None, None]
+        self._ang_step_sig = None
+        self._ang_tcp_sig = None
+        self._cart_arm_sig = None
+        self._cart_ik_sig = None
+        self._cart_step_sig = None
+        self._cart_mode_sig = None
+        self._cart_vals_sig = [None, None, None, None]
+        self._cart_q_sig = None
         self._prev_arm_pts = None
         self._prev_q1_pt = None
 
@@ -596,25 +652,33 @@ class MandoView:
         self.tft.fill_rect(0, 25, 320, 190, FONDO)
 
     def draw_header(self, title, mult, iman_on, force=False):
-        sig = (title, mult, bool(iman_on))
-        if not force and sig == self._last_hdr_sig:
-            return
-        self._last_hdr_sig = sig
-        self.tft.fill_rect(0, 0, 320, 24, PANEL)
-        self.tft.hline(0, 24, 320, NARANJA)
-        self.tft.text(title[:25], 6, 8, BLANCO, PANEL)
+        iman_on = bool(iman_on)
+        if force or self._hdr_title is None:
+            self.tft.fill_rect(0, 0, 320, 24, PANEL)
+            self.tft.hline(0, 24, 320, NARANJA)
+            self._hdr_title = None
+            self._hdr_mult = None
+            self._hdr_iman = None
 
-        # Badge multiplicador
-        self.tft.fill_rect(212, 4, 28, 16, AZUL)
-        self.tft.draw_rect(212, 4, 28, 16, BLANCO)
-        self.tft.text("x{}".format(mult), 218, 8, BLANCO, AZUL)
+        if title != self._hdr_title:
+            self._hdr_title = title
+            self.tft.text("{:<24}".format(title[:24]), 6, 8, BLANCO, PANEL)
 
-        # Badge electroiman
-        im_bg = VERDE if iman_on else GRIS
-        im_fg = NEGRO if iman_on else BLANCO
-        self.tft.fill_rect(244, 4, 72, 16, im_bg)
-        self.tft.draw_rect(244, 4, 72, 16, BLANCO if iman_on else GRIS_CLARO)
-        self.tft.text("IMAN:ON " if iman_on else "IMAN:OFF", 248, 8, im_fg, im_bg)
+        if mult != self._hdr_mult:
+            self._hdr_mult = mult
+            self.tft.fill_rect(206, 4, 34, 16, AZUL)
+            self.tft.draw_rect(206, 4, 34, 16, BLANCO)
+            mtxt = "x{:d}".format(mult)
+            mx = 206 + (34 - len(mtxt) * 8) // 2
+            self.tft.text(mtxt, mx, 8, BLANCO, AZUL)
+
+        if iman_on != self._hdr_iman:
+            self._hdr_iman = iman_on
+            im_bg = VERDE if iman_on else GRIS
+            im_fg = NEGRO if iman_on else BLANCO
+            self.tft.fill_rect(244, 4, 72, 16, im_bg)
+            self.tft.draw_rect(244, 4, 72, 16, BLANCO if iman_on else GRIS_CLARO)
+            self.tft.text("IMAN:ON " if iman_on else "IMAN:OFF", 248, 8, im_fg, im_bg)
 
     def draw_footer(self, text, color=BLANCO, bg=PANEL, force=False):
         sig = (text, color, bg)
@@ -642,24 +706,28 @@ class MandoView:
         full = force or (self._last_screen != 'MAIN')
         if full:
             self._last_screen = 'MAIN'
-            self._last_menu_sig = None
+            self._menu_cursor = None
+            self._menu_pose_sig = None
             self.clear_body()
             self.tft.text("SELECCIONA INTERFAZ (SIN WI-FI)", 10, 32, AMARILLO, FONDO)
+            for idx, item in enumerate(self.MAIN_ITEMS):
+                self._draw_row_btn(10, 48 + idx * 36, 300, 30, item, idx == cursor)
+            self._menu_cursor = cursor
+            self.tft.fill_rect(10, 160, 300, 50, NEGRO)
+            self.tft.draw_rect(10, 160, 300, 50, GRIS_CLARO)
+            self.tft.text("B1:STOP B2:HOME B3:IMAN B5:OK", 16, 196, AMARILLO, NEGRO)
+        elif cursor != self._menu_cursor:
+            prev = self._menu_cursor
+            self._menu_cursor = cursor
+            if prev is not None:
+                self._draw_row_btn(10, 48 + prev * 36, 300, 30, self.MAIN_ITEMS[prev], False)
+            self._draw_row_btn(10, 48 + cursor * 36, 300, 30, self.MAIN_ITEMS[cursor], True)
 
-        sig = (cursor, tuple(round(v, 1) for v in q_deg), tuple(round(v, 1) for v in xyz))
-        if not full and sig == self._last_menu_sig:
-            return
-        self._last_menu_sig = sig
-
-        for idx, item in enumerate(self.MAIN_ITEMS):
-            self._draw_row_btn(10, 48 + idx * 36, 300, 30, item, idx == cursor)
-
-        # Panel inferior de resumen
-        self.tft.fill_rect(10, 160, 300, 50, NEGRO)
-        self.tft.draw_rect(10, 160, 300, 50, GRIS_CLARO)
-        self.tft.text("Q:{:5.1f},{:5.1f},{:5.1f},{:5.1f}".format(*q_deg), 16, 167, CIAN, NEGRO)
-        self.tft.text("XYZ:{:5.1f},{:5.1f},{:5.1f}".format(*xyz), 16, 181, BLANCO, NEGRO)
-        self.tft.text("B1:STOP B2:HOME B3:IMAN B5:OK", 16, 196, AMARILLO, NEGRO)
+        pose_sig = (tuple(round(v, 1) for v in q_deg), tuple(round(v, 1) for v in xyz))
+        if full or pose_sig != self._menu_pose_sig:
+            self._menu_pose_sig = pose_sig
+            self.tft.text("Q:{:6.1f},{:5.1f},{:6.1f},{:5.1f}   ".format(*q_deg)[:35], 16, 167, CIAN, NEGRO)
+            self.tft.text("XYZ:{:6.1f},{:6.1f},{:6.1f}        ".format(*xyz)[:35], 16, 181, BLANCO, NEGRO)
 
     # -----------------------------------------------------------------
     # INTERFAZ 1: CALIBRACION
@@ -668,55 +736,45 @@ class MandoView:
         full = force or (self._last_screen != 'CAL')
         if full:
             self._last_screen = 'CAL'
-            self._last_cal_sig = None
+            self._cal_cursor = None
+            self._cal_q_sig = None
+            self._cal_status_sig = None
             self.clear_body()
             self.tft.text("CALIBRACION DE CEROS Y HOME", 10, 30, AMARILLO, FONDO)
+            self.tft.fill_rect(8, 42, 304, 34, NEGRO)
+            self.tft.draw_rect(8, 42, 304, 34, GRIS_CLARO)
+            self.tft.fill_rect(8, 188, 304, 22, NEGRO)
+            self.tft.draw_rect(8, 188, 304, 22, NARANJA)
 
-        sig = (tuple(round(v, 1) for v in q_deg), cursor, status_msg)
-        if not full and sig == self._last_cal_sig:
-            return
-        self._last_cal_sig = sig
+        # Lectura 2x2 de los 4 ejes (actualizacion en sitio, sin borrar recuadro)
+        q_sig = (tuple(round(v, 1) for v in q_deg), cursor if cursor < 4 else -1)
+        if full or q_sig != self._cal_q_sig:
+            self._cal_q_sig = q_sig
+            coords = ((12, 46), (164, 46), (12, 60), (164, 60))
+            for i in range(4):
+                sel = (cursor == i)
+                col = NARANJA if sel else (CIAN if i < 2 else BLANCO)
+                mark = ">" if sel else " "
+                self.tft.text("{}M{}:{:6.1f} deg ".format(mark, i + 1, q_deg[i]),
+                              coords[i][0], coords[i][1], col, NEGRO)
 
-        # Lectura 2x2 de los 4 ejes
-        self.tft.fill_rect(8, 42, 304, 34, NEGRO)
-        self.tft.draw_rect(8, 42, 304, 34, GRIS_CLARO)
-        coords = ((12, 46), (164, 46), (12, 60), (164, 60))
-        for i in range(4):
-            sel = (cursor == i)
-            col = NARANJA if sel else (CIAN if i < 2 else BLANCO)
-            mark = ">" if sel else " "
-            self.tft.text("{}M{}:{:6.1f} deg".format(mark, i + 1, q_deg[i]),
-                          coords[i][0], coords[i][1], col, NEGRO)
+        # Lista desplazable (solo redibuja cuando cambia el cursor)
+        if full or cursor != self._cal_cursor:
+            self._cal_cursor = cursor
+            start = max(0, min(cursor - 2, len(self.CAL_ITEMS) - 5))
+            for row in range(5):
+                idx = start + row
+                self._draw_row_btn(8, 80 + row * 21, 304, 19, self.CAL_ITEMS[idx], idx == cursor)
 
-        # Lista desplazable (5 de 7 filas)
-        start = max(0, min(cursor - 2, len(self.CAL_ITEMS) - 5))
-        for row in range(5):
-            idx = start + row
-            self._draw_row_btn(8, 80 + row * 21, 304, 19, self.CAL_ITEMS[idx], idx == cursor)
-
-        # Barra de estado
-        self.tft.fill_rect(8, 188, 304, 22, NEGRO)
-        self.tft.draw_rect(8, 188, 304, 22, NARANJA)
-        self.tft.text(status_msg[:36], 12, 195, VERDE, NEGRO)
+        # Barra de estado (texto rellenado con espacios, sin borrar caja)
+        if full or status_msg != self._cal_status_sig:
+            self._cal_status_sig = status_msg
+            self.tft.text("{:<36}".format(status_msg[:36]), 12, 195, VERDE, NEGRO)
 
     # -----------------------------------------------------------------
     # INTERFAZ 2: MOVIMIENTO ANGULAR
     # -----------------------------------------------------------------
     def draw_angular(self, q_deg, xyz, phi_deg, step_deg, force=False):
-        full = force or (self._last_screen != 'ANG')
-        if full:
-            self._last_screen = 'ANG'
-            self._last_ang_sig = None
-            self.clear_body()
-            self.tft.text("MOV. ANGULAR", 10, 30, AMARILLO, FONDO)
-            self.tft.text("Paso:{:.1f}g/ciclo".format(step_deg), 184, 30, CIAN, FONDO)
-
-        sig = (tuple(round(v, 1) for v in q_deg), round(step_deg, 1))
-        if not full and sig == self._last_ang_sig:
-            return
-        self._last_ang_sig = sig
-
-        self.tft.text("Paso:{:.1f}g/ciclo".format(step_deg), 184, 30, CIAN, FONDO)
         specs = (
             ("Q1 Bas", "J2 Arriba/Abajo"),
             ("Q2 Hom", "J1 Arriba/Abajo"),
@@ -724,30 +782,53 @@ class MandoView:
             ("Q4 Mun", "J2 Izq/Der"),
         )
         bar_x, bar_w = 148, 156
+        full = force or (self._last_screen != 'ANG')
+        if full:
+            self._last_screen = 'ANG'
+            self._ang_q_sig = [None, None, None, None]
+            self._ang_step_sig = None
+            self._ang_tcp_sig = None
+            self.clear_body()
+            self.tft.text("MOV. ANGULAR", 10, 30, AMARILLO, FONDO)
+            for i in range(4):
+                y = 43 + i * 33
+                self.tft.fill_rect(8, y, 304, 29, NEGRO)
+                self.tft.draw_rect(8, y, 304, 29, GRIS_CLARO)
+                self.tft.text(specs[i][1], 12, y + 17, GRIS_CLARO, NEGRO)
+            self.tft.fill_rect(8, 178, 304, 32, PANEL)
+            self.tft.draw_rect(8, 178, 304, 32, AZUL)
+
+        step_r = round(step_deg, 1)
+        if full or step_r != self._ang_step_sig:
+            self._ang_step_sig = step_r
+            self.tft.text("Paso:{:4.1f}g/ciclo".format(step_r), 184, 30, CIAN, FONDO)
+
+        # Solo redibuja cada articulacion que cambio, sin borrar toda la tarjeta
         for i in range(4):
+            q_r = round(q_deg[i], 1)
+            if not full and q_r == self._ang_q_sig[i]:
+                continue
+            self._ang_q_sig[i] = q_r
             y = 43 + i * 33
-            self.tft.fill_rect(8, y, 304, 29, NEGRO)
-            self.tft.draw_rect(8, y, 304, 29, GRIS_CLARO)
-            self.tft.text("{}:{:6.1f}g".format(specs[i][0], q_deg[i]), 12, y + 4, BLANCO, NEGRO)
-            self.tft.text(specs[i][1], 12, y + 17, GRIS_CLARO, NEGRO)
+            self.tft.text("{}:{:6.1f}g ".format(specs[i][0], q_deg[i]), 12, y + 4, BLANCO, NEGRO)
 
             mn, mx = MIN_DEG[i], MAX_DEG[i]
             frac = max(0.0, min(1.0, (q_deg[i] - mn) / (mx - mn)))
             fill_w = int(round(frac * bar_w))
-            self.tft.fill_rect(bar_x, y + 6, bar_w, 16, GRIS)
             if fill_w > 0:
                 self.tft.fill_rect(bar_x, y + 6, fill_w, 16, VERDE)
-            # Marca del cero mecanico
+            if fill_w < bar_w:
+                self.tft.fill_rect(bar_x + fill_w, y + 6, bar_w - fill_w, 16, GRIS)
             z_x = bar_x + int(round(((0.0 - mn) / (mx - mn)) * (bar_w - 1)))
             self.tft.vline(z_x, y + 4, 20, AMARILLO)
 
-        # Franja TCP en vivo
-        self.tft.fill_rect(8, 178, 304, 32, PANEL)
-        self.tft.draw_rect(8, 178, 304, 32, AZUL)
-        self.tft.text("TCP X:{:5.1f} Y:{:5.1f} Z:{:5.1f}".format(xyz[0], xyz[1], xyz[2]),
-                      14, 184, CIAN, PANEL)
-        self.tft.text("Phi:{:5.1f}g  |  SW2: Q4=0g".format(phi_deg),
-                      14, 197, AMARILLO, PANEL)
+        tcp_sig = (round(xyz[0], 1), round(xyz[1], 1), round(xyz[2], 1), round(phi_deg, 1))
+        if full or tcp_sig != self._ang_tcp_sig:
+            self._ang_tcp_sig = tcp_sig
+            self.tft.text("TCP X:{:6.1f} Y:{:6.1f} Z:{:6.1f} ".format(xyz[0], xyz[1], xyz[2])[:36],
+                          14, 184, CIAN, PANEL)
+            self.tft.text("Phi:{:6.1f}g  |  SW2: Q4=0g      ".format(phi_deg)[:36],
+                          14, 197, AMARILLO, PANEL)
 
     # -----------------------------------------------------------------
     # INTERFAZ 3: MOVIMIENTO CARTESIANO + DIAGRAMA 2D VIVO
@@ -777,14 +858,20 @@ class MandoView:
 
     def draw_cartesian(self, q_deg, xyz, phi_deg, phi_mode, ik_ok, iman_on, step_mm, force=False):
         full = force or (self._last_screen != 'CART')
+        axis_tags = ("J1Y", "J1X", "J2Y", "J2X")
         if full:
             self._last_screen = 'CART'
-            self._last_cart_sig = None
+            self._cart_arm_sig = None
+            self._cart_ik_sig = None
+            self._cart_step_sig = None
+            self._cart_mode_sig = None
+            self._cart_vals_sig = [None, None, None, None]
+            self._cart_q_sig = None
             self._prev_arm_pts = None
             self._prev_q1_pt = None
             self.clear_body()
 
-            # Marco izquierdo: diagrama 2D + radar Q1
+            # Marco izquierdo: diagrama 2D + radar Q1 (estatico, una sola vez)
             self.tft.fill_rect(6, 28, 180, 184, NEGRO)
             self.tft.draw_rect(6, 28, 180, 184, CIAN)
             self.tft.text("DIAGRAMA BRAZO", 12, 32, CIAN, NEGRO)
@@ -793,36 +880,80 @@ class MandoView:
             self.tft.hline(12, 176, 168, GRIS_CLARO)
             self.tft.fill_rect(48, 176, 20, 12, GRIS)
 
-        sig = (
-            tuple(round(v, 1) for v in q_deg),
-            tuple(round(v, 1) for v in xyz),
-            round(phi_deg, 1),
-            bool(phi_mode),
-            bool(ik_ok),
-            bool(iman_on),
-            round(step_mm, 1),
-        )
-        if not full and sig == self._last_cart_sig:
-            return
-        self._last_cart_sig = sig
+            # Marcos derechos estaticos (nunca se vuelven a borrar)
+            for idx in range(4):
+                y = 43 + idx * 31
+                self.tft.fill_rect(190, y, 124, 27, PANEL)
+                self.tft.draw_rect(190, y, 124, 27, GRIS_CLARO)
+                self.tft.text("Eje: {}".format(axis_tags[idx]), 193, y + 16, CIAN, PANEL)
+            self.tft.fill_rect(190, 169, 124, 43, NEGRO)
+            self.tft.draw_rect(190, 169, 124, 43, GRIS_CLARO)
 
-        # Borrar solo pose previa del brazo
+        # 1. Paso mm (independiente del diagrama -> <1 ms al cambiar velocidad)
+        step_r = round(step_mm, 1)
+        if full or step_r != self._cart_step_sig:
+            self._cart_step_sig = step_r
+            self.tft.text("OBJ ({:2.0f}mm/paso)".format(step_r), 190, 30, AMARILLO, FONDO)
+
+        # 2. Modo muneca PHI / Q4 (SW2)
+        if full or bool(phi_mode) != self._cart_mode_sig:
+            self._cart_mode_sig = bool(phi_mode)
+            self.tft.draw_rect(190, 43 + 3 * 31, 124, 27, AMARILLO if phi_mode else CIAN)
+            self.tft.text("SW2:MODO {}".format("PHI" if phi_mode else "Q4 "), 194, 199,
+                          AMARILLO if phi_mode else CIAN, NEGRO)
+            self._cart_vals_sig[3] = None
+
+        # 3. Estado IK
+        if full or bool(ik_ok) != self._cart_ik_sig:
+            self._cart_ik_sig = bool(ik_ok)
+            ik_txt = "IK: EN RANGO  " if ik_ok else "IK: FUERA LIM!"
+            self.tft.text(ik_txt, 14, 198, VERDE if ik_ok else ROJO, NEGRO)
+
+        # 4. Valores numericos de las 4 tarjetas derechas (solo las que cambian)
+        w_lbl = "PHI" if phi_mode else "Q4 "
+        w_val = phi_deg if phi_mode else q_deg[3]
+        val_lines = (
+            "X :{:6.1f}mm ".format(xyz[0]),
+            "Y :{:6.1f}mm ".format(xyz[1]),
+            "Z :{:6.1f}mm ".format(xyz[2]),
+            "{}:{:5.1f}deg".format(w_lbl, w_val),
+        )
+        for idx in range(4):
+            if full or val_lines[idx] != self._cart_vals_sig[idx]:
+                self._cart_vals_sig[idx] = val_lines[idx]
+                y = 43 + idx * 31
+                self.tft.text(val_lines[idx][:14], 193, y + 4, BLANCO, PANEL)
+
+        # 5. Resumen articular Q1..Q4
+        q_int = (int(round(q_deg[0])), int(round(q_deg[1])), int(round(q_deg[2])), int(round(q_deg[3])))
+        if full or q_int != self._cart_q_sig:
+            self._cart_q_sig = q_int
+            self.tft.text("Q1:{:4d} Q2:{:4d}".format(q_int[0], q_int[1]), 194, 174, BLANCO, NEGRO)
+            self.tft.text("Q3:{:4d} Q4:{:4d}".format(q_int[2], q_int[3]), 194, 186, BLANCO, NEGRO)
+
+        # 6. Diagrama 2D + aguja Q1 (solo si cambio en pixeles o estado del iman)
+        pts_px = tuple(self._to_canvas(r, z) for (r, z) in self._compute_arm_2d_points(q_deg))
+        q1_rad = math.radians(q_deg[0])
+        q1_pt = (int(round(162 + 13 * math.sin(q1_rad))), int(round(54 - 13 * math.cos(q1_rad))))
+        arm_sig = (pts_px, q1_pt, bool(iman_on))
+        if not full and arm_sig == self._cart_arm_sig:
+            return
+        self._cart_arm_sig = arm_sig
+
         if self._prev_arm_pts is not None:
             pts = self._prev_arm_pts
             self.tft.line(58, 176, pts[0][0], pts[0][1], NEGRO, thickness=2)
             for idx in range(3):
                 self.tft.line(pts[idx][0], pts[idx][1], pts[idx + 1][0], pts[idx + 1][1], NEGRO, thickness=3)
-                self.tft.fill_circle(pts[idx][0], pts[idx][1], 4, NEGRO)
-            self.tft.fill_circle(pts[3][0], pts[3][1], 4, NEGRO)
-        if self._prev_q1_pt is not None:
+                self.tft.fill_rect(pts[idx][0] - 4, pts[idx][1] - 4, 9, 9, NEGRO)
+            self.tft.fill_rect(pts[3][0] - 4, pts[3][1] - 4, 9, 9, NEGRO)
+        if self._prev_q1_pt is not None and self._prev_q1_pt != q1_pt:
             self.tft.line(162, 54, self._prev_q1_pt[0], self._prev_q1_pt[1], NEGRO, thickness=1)
-            self.tft.fill_circle(self._prev_q1_pt[0], self._prev_q1_pt[1], 2, NEGRO)
+            self.tft.fill_rect(self._prev_q1_pt[0] - 2, self._prev_q1_pt[1] - 2, 5, 5, NEGRO)
 
         self.tft.hline(12, 176, 168, GRIS_CLARO)
         self.tft.fill_rect(48, 176, 20, 12, GRIS)
-        self.tft.draw_circle(162, 54, 16, GRIS_CLARO)
 
-        pts_px = [self._to_canvas(r, z) for (r, z) in self._compute_arm_2d_points(q_deg)]
         self.tft.line(58, 176, pts_px[0][0], pts_px[0][1], AMARILLO, thickness=2)
         link_cols = (CIAN, NARANJA, VERDE)
         for idx in range(3):
@@ -833,40 +964,10 @@ class MandoView:
         self.tft.fill_circle(pts_px[3][0], pts_px[3][1], 4, VERDE if iman_on else ROJO)
         self._prev_arm_pts = pts_px
 
-        q1_rad = math.radians(q_deg[0])
-        qx = int(round(162 + 13 * math.sin(q1_rad)))
-        qy = int(round(54 - 13 * math.cos(q1_rad)))
-        self.tft.line(162, 54, qx, qy, AMARILLO, thickness=1)
-        self.tft.fill_circle(qx, qy, 2, AMARILLO)
-        self._prev_q1_pt = (qx, qy)
-
-        # Estado IK debajo del diagrama
-        ik_txt = "IK: EN RANGO  " if ik_ok else "IK: FUERA LIM!"
-        self.tft.text(ik_txt, 14, 198, VERDE if ik_ok else ROJO, NEGRO)
-
-        # Panel derecho: coordenadas XYZ y Phi/Q4
-        self.tft.text("OBJ ({:.0f}mm/paso)".format(step_mm), 190, 30, AMARILLO, FONDO)
-        w_lbl = "PHI" if phi_mode else "Q4 "
-        w_val = phi_deg if phi_mode else q_deg[3]
-        cards = (
-            ("X ", "{:6.1f}mm".format(xyz[0]), "J1Y"),
-            ("Y ", "{:6.1f}mm".format(xyz[1]), "J1X"),
-            ("Z ", "{:6.1f}mm".format(xyz[2]), "J2Y"),
-            (w_lbl, "{:5.1f}deg".format(w_val), "J2X"),
-        )
-        for idx, (lbl, val, axis_tag) in enumerate(cards):
-            y = 43 + idx * 31
-            self.tft.fill_rect(190, y, 124, 27, PANEL)
-            self.tft.draw_rect(190, y, 124, 27, AZUL if idx == 3 else GRIS_CLARO)
-            self.tft.text("{}:{}".format(lbl, val), 193, y + 4, BLANCO, PANEL)
-            self.tft.text("Eje: {}".format(axis_tag), 193, y + 16, CIAN, PANEL)
-
-        # Resumen articular abajo a la derecha
-        self.tft.fill_rect(190, 169, 124, 43, NEGRO)
-        self.tft.draw_rect(190, 169, 124, 43, GRIS_CLARO)
-        self.tft.text("Q1:{:4.0f} Q2:{:4.0f}".format(q_deg[0], q_deg[1]), 194, 174, BLANCO, NEGRO)
-        self.tft.text("Q3:{:4.0f} Q4:{:4.0f}".format(q_deg[2], q_deg[3]), 194, 186, BLANCO, NEGRO)
-        self.tft.text("SW2:MODO {}".format("PHI" if phi_mode else "Q4 "), 194, 199, AMARILLO, NEGRO)
+        if self._prev_q1_pt != q1_pt or full:
+            self.tft.line(162, 54, q1_pt[0], q1_pt[1], AMARILLO, thickness=1)
+            self.tft.fill_circle(q1_pt[0], q1_pt[1], 2, AMARILLO)
+            self._prev_q1_pt = q1_pt
 
 
 # =====================================================================
@@ -964,7 +1065,7 @@ class MandoApp:
 
     def _do_cycle_mult(self):
         self.mult_idx = (self.mult_idx + 1) % len(MULTS)
-        self._show_toast("VELOCIDAD x{}".format(self._mult()), NEGRO, AMARILLO, 900)
+        self._show_toast("VELOCIDAD x{}".format(self._mult()), NEGRO, AMARILLO, 1200)
 
     def _set_state(self, new_state):
         if new_state == self.state:
@@ -1163,8 +1264,8 @@ class MandoApp:
                     self._do_cycle_mult()
                 if sw2:
                     self.phi_mode = not self.phi_mode
-                    self._show_toast("MUNECA -> {}".format("MODO PHI" if self.phi_mode else "MODO Q4"),
-                                     NEGRO, AMARILLO, 900)
+                    msg = "SW2: PHI (incl. fija al suelo)" if self.phi_mode else "SW2: Q4 (muneca directa)"
+                    self._show_toast(msg, NEGRO, AMARILLO if self.phi_mode else CIAN, 1200)
                 self._step_cartesian(now)
 
         # 3. Renderizado de pantalla
@@ -1180,29 +1281,32 @@ class MandoApp:
             self.ANGULAR:   "2. MOV ANGULAR",
             self.CARTESIAN: "3. MOV CARTESIANO",
         }
+        hints = {
+            self.MAIN_MENU: "J1^v:Elegir  B5:Entrar  B1:STOP",
+            self.CALIBRATE: "B5:Ejecutar B4:Menu B2:Home B1:STOP",
+            self.ANGULAR:   "B5/SW1:Vel B4:Menu B3:Iman B1:STOP",
+            self.CARTESIAN: "B5/SW1:Vel SW2:Phi/Q4 B4:Menu B1:STOP",
+        }
+
+        # Pintar cabecera y pie (toasts) PRIMERO para respuesta visual inmediata
         self.view.draw_header(titles[self.state], self._mult(), self.iman_on, force=force)
+        if self._toast_text is not None and utime.ticks_diff(self._toast_until, now) > 0:
+            self.view.draw_footer(self._toast_text, self._toast_color, self._toast_bg, force=force)
+        else:
+            self._toast_text = None
+            self.view.draw_footer(hints[self.state], BLANCO, PANEL, force=force)
 
         if self.state == self.MAIN_MENU:
             self.view.draw_main_menu(self.main_cursor, self.q_deg, self.xyz, force=force)
-            hint = "J1^v:Elegir  B5:Entrar  B1:STOP"
         elif self.state == self.CALIBRATE:
             self.view.draw_calibrate(self.q_deg, self.cal_cursor, self.cal_status, force=force)
-            hint = "B5:Ejecutar B4:Menu B2:Home B1:STOP"
         elif self.state == self.ANGULAR:
             self.view.draw_angular(self.q_deg, self.xyz, self.phi_deg, 0.5 * self._mult(), force=force)
-            hint = "B5/SW1:Vel B4:Menu B3:Iman B1:STOP"
         else:
             self.view.draw_cartesian(
                 self.q_deg, self.xyz, self.phi_deg, self.phi_mode,
                 self.ik_ok, self.iman_on, 1.0 * self._mult(), force=force
             )
-            hint = "B5/SW1:Vel SW2:Phi/Q4 B4:Menu B1:STOP"
-
-        if self._toast_text is not None and utime.ticks_diff(self._toast_until, now) > 0:
-            self.view.draw_footer(self._toast_text, self._toast_color, self._toast_bg, force=force)
-        else:
-            self._toast_text = None
-            self.view.draw_footer(hint, BLANCO, PANEL, force=force)
 
 
 def setup():
