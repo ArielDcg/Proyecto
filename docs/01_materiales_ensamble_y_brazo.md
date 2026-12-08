@@ -116,6 +116,19 @@ Guía consolidada de construcción, lista de materiales (BOM), ensamble mecánic
 
 ![Figura 16. Ensamble final de la Articulación Muñeca](./img/ensamble_16.png)
 
+### 2.1 Dimensiones entre Ejes y Tabla Denavit–Hartenberg (DH)
+
+Parámetros geométricos implementados en [`brazo_esp32s3/main.py`](../brazo_esp32s3/main.py) y [`brazo_esp32s3/kinematic.py`](../brazo_esp32s3/kinematic.py) (`getDH(theta, alpha, d, a)`):
+
+| Eje `i` | Articulación | $\theta_i$ (variable) | $\alpha_i$ (giro en `X`) | $d_i$ (desplazamiento en `Z`) | $a_i$ (longitud en `X`) | Límites articulares |
+| :-: | :--- | :-: | :-: | :-: | :-: | :-: |
+| `1` | **Base (`Q1`)** | $q_1$ | $+90^\circ$ ($\pi/2$) | $l_1 = 132.0\text{ mm}$ (`116 + 16`) | $w_1 = 4.75\text{ mm}$ | `-175° .. +175°` |
+| `2` | **Hombro (`Q2`)** | $q_2$ | $0^\circ$ | $w_2 = -27.0\text{ mm}$ | $l_2 = 304.3\text{ mm}$ | `-3° .. +135°` |
+| `3` | **Codo (`Q3`)** | $q_3$ | $0^\circ$ | $w_3 = -30.0\text{ mm}$ | $l_3 = 218.0\text{ mm}$ | `-160° .. +160°` |
+| `4` | **Muñeca + TCP (`Q4`)** | $q_4$ | $0^\circ$ | $w_4 = -3.0\text{ mm}$ | $l_4 = 163.0\text{ mm}$* | `-100° .. +100°` |
+
+*\*Valor con electroimán activo (`typeDimensionsConfig = 3`: muñeca `103.0 mm` + herramienta `60.0 mm`). Configuraciones alternativas en `main.py`: sin herramienta `103.0 mm` (`0`), punta de calibración `+24.0 mm` (`1`), gripper `+120.0 mm` (`2`). Desplazamiento lateral total: `W = w2 + w3 + w4 = -60.0 mm`.*
+
 ---
 
 ## 3. Esquemático Eléctrico y Puesta en Marcha (`ESP32-S3`)

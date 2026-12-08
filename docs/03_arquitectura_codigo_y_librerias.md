@@ -65,7 +65,14 @@ Todo el sistema se apoya en **módulos estándar integrados en el firmware de Mi
 ## 3. Código del Controlador del Brazo (`brazo_esp32s3/`)
 
 ### 3.1 Cinemática Directa, Inversa y DLS ([`kinematic.py`](../brazo_esp32s3/kinematic.py))
-Implementa álgebra matricial en Python puro (`mat_mul`, `mat_inv` por Gauss-Jordan y `dls_solve` por mínimos cuadrados amortiguados) con las dimensiones físicas del brazo (`l1=132.0`, `l2=304.3`, `l3=218.0`, `l4=163.0 mm` con electroimán y offsets `w1=4.75`, `w2=-27.0`, `w3=-30.0`, `w4=-3.0 mm`):
+Implementa álgebra matricial en Python puro (`mat_mul`, `mat_inv` por Gauss-Jordan y `dls_solve` por mínimos cuadrados amortiguados) usando la convención **Denavit–Hartenberg estándar** (`getDH(theta, alpha, d, a)`):
+
+| Eje `i` | Articulación | $\theta_i$ | $\alpha_i$ | $d_i$ (`mm`) | $a_i$ (`mm`) |
+| :-: | :--- | :-: | :-: | :-: | :-: |
+| `1` | Base (`Q1`) | $q_1$ | $+90^\circ$ | $l_1 = 132.0$ | $w_1 = 4.75$ |
+| `2` | Hombro (`Q2`) | $q_2$ | $0^\circ$ | $w_2 = -27.0$ | $l_2 = 304.3$ |
+| `3` | Codo (`Q3`) | $q_3$ | $0^\circ$ | $w_3 = -30.0$ | $l_3 = 218.0$ |
+| `4` | Muñeca + Electroimán (`Q4`) | $q_4$ | $0^\circ$ | $w_4 = -3.0$ | $l_4 = 103.0 + 60.0 = 163.0$ |
 
 ```python
 # Cinemática inversa 4-DOF manteniendo inclinación Phi = t2 + t3 + t4 respecto al suelo
