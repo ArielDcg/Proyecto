@@ -125,6 +125,8 @@ Definidos en [`brazo_esp32s3/main.py`](brazo_esp32s3/main.py):
 | [`docs/01_guia_teach_pendant_y_esquematico.md`](docs/01_guia_teach_pendant_y_esquematico.md) | Guía de implementación, montaje, carga en flash y manual de las 3 interfaces |
 | [`docs/02_arquitectura_codigo_y_librerias.md`](docs/02_arquitectura_codigo_y_librerias.md) | Arquitectura por capas, librerías de MicroPython, código comentado y resumen para diapositivas |
 | [`docs/03_resultados_dificultades_y_conclusiones.md`](docs/03_resultados_dificultades_y_conclusiones.md) | Resultados obtenidos, 7 dificultades resueltas, conclusiones y viabilidad académica |
+| [`docs/Lista de Materiales - Brazo Robótico Strelet I.pdf`](<docs/Lista de Materiales - Brazo Robótico Strelet I.pdf>) | Lista de materiales, componentes y referencias del brazo robótico Strelet I |
+| [`docs/Manual de Ensamble - Brazo Robótico Strelet I.pdf`](<docs/Manual de Ensamble - Brazo Robótico Strelet I.pdf>) | Manual de montaje mecánico y ensamble del brazo robótico Strelet I |
 
 ---
 
@@ -136,7 +138,9 @@ Proyecto/
 │   ├── esquematico_teach_pendant.svg
 │   ├── 01_guia_teach_pendant_y_esquematico.md
 │   ├── 02_arquitectura_codigo_y_librerias.md
-│   └── 03_resultados_dificultades_y_conclusiones.md
+│   ├── 03_resultados_dificultades_y_conclusiones.md
+│   ├── Lista de Materiales - Brazo Robótico Strelet I.pdf
+│   └── Manual de Ensamble - Brazo Robótico Strelet I.pdf
 ├── mando_esp32/              # Firmware del mando (subir contenido a / de la ESP-WROOM-32)
 │   ├── main.py               # Auto-arranque al encender (llama mando_main.main())
 │   ├── mando_main.py         # Menu + Calibracion + Mov. Angular + Mov. Cartesiano
