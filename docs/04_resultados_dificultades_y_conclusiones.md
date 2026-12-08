@@ -57,3 +57,9 @@ El proyecto es **altamente viable** como práctica avanzada o proyecto final de 
 2. **Validar hardware antes de integrar lógica:** correr primero `test_mando.py` y comprobar voltajes de `VRx`/`VRy` (`0 ↔ 3.3 V`, centro `~1.65 V`) con multímetro antes de ensamblar la carcasa definitiva.
 3. **Mantener un puente de comandos desacoplado (`CommandBridge`):** permite probar y calificar primero toda la lógica HMI por Serial y luego agregar Wi-Fi (`HTTP` o `ESP-NOW`) sustituyendo únicamente la función de transporte.
 4. **Subir siempre `main.py` a flash:** documentar desde el inicio la diferencia entre ejecutar en RAM (`F5` en Thonny) y guardar el arranque autónomo en `/` de la memoria flash del microcontrolador.
+
+### Propuestas de extensión para estudiantes que deseen ir más allá
+1. **Enlace inalámbrico directo (`CommandBridge` ↔ `WifiManager` / `ESP-NOW`):** reemplazar la salida Serial de `CommandBridge` por peticiones HTTP (`/cmd`, `/datos`) o paquetes `ESP-NOW` hacia la `ESP32-S3` para operar el brazo sin cables y mostrar telemetría real en el mando.
+2. **Lazo cerrado de corriente/torque (`ADS1115`):** aprovechar las 4 lecturas de corriente `IS` en `A0..A3` para implementar estimación de carga o detección suave de contacto además del corte de emergencia.
+3. **Habilitación del panel táctil en `TPM408-2.8`:** conectar los pines `T_*` libres del módulo TFT en `ESP-WROOM-32` para complementar los botones físicos con selección táctil de presets o puntos guardados.
+4. **Control cartesiano continuo por Jacobiano (`DLS`):** aprovechar `dls_solve` ya implementado en [`kinematic.py`](../brazo_esp32s3/kinematic.py) para comandar velocidades cartesianas continuas desde los joysticks cerca de singularidades.

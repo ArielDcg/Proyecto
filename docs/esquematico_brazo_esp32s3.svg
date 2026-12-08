@@ -1,0 +1,290 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 810" width="1200" height="810" font-family="Segoe UI, Arial, sans-serif">
+  <defs>
+    <style>
+      .bg { fill: #f8fafc; }
+      .card { fill: #ffffff; stroke: #cbd5e1; stroke-width: 2; rx: 10; }
+      .subcard { fill: #f8fafc; stroke: #94a3b8; stroke-width: 1.5; rx: 6; }
+      .esp-body { fill: #1e293b; stroke: #0f172a; stroke-width: 2.5; rx: 12; }
+      .title-bar { fill: #0f172a; }
+      .hdr { font-size: 13px; font-weight: 700; fill: #0f172a; }
+      .subhdr { font-size: 10.5px; font-weight: 600; fill: #475569; }
+      .pin-lbl { font-size: 11px; font-weight: 700; fill: #f8fafc; font-family: Consolas, monospace; }
+      .mod-pin { font-size: 11px; font-weight: 600; fill: #1e293b; font-family: Consolas, monospace; }
+      .note-txt { font-size: 11px; fill: #334155; }
+      .wire { fill: none; stroke-width: 2.3; stroke-linecap: round; stroke-linejoin: round; }
+      .v12 { stroke: #dc2626; }
+      .v33 { stroke: #ef4444; stroke-dasharray: 5,3; }
+      .gnd { stroke: #78350f; }
+      .pwm-l { stroke: #2563eb; }
+      .pwm-r { stroke: #0284c7; }
+      .enc-a { stroke: #ea580c; }
+      .enc-b { stroke: #d97706; }
+      .i2c-sda { stroke: #16a34a; }
+      .i2c-scl { stroke: #059669; }
+      .adc { stroke: #ca8a04; }
+      .relay { stroke: #7c3aed; }
+    </style>
+  </defs>
+
+  <!-- Fondo -->
+  <rect class="bg" x="0" y="0" width="1200" height="810" />
+
+  <!-- Encabezado -->
+  <rect class="title-bar" x="0" y="0" width="1200" height="40" />
+  <text x="24" y="25" fill="#ffffff" font-size="16" font-weight="700">ESQUEMATICO ELECTRICO — CONTROLADOR BRAZO 4-DOF (ESP32-S3 DEVKITC)</text>
+  <text x="1176" y="25" fill="#94a3b8" font-size="12" text-anchor="end">Brazo Robotico Strelet I | MicroPython</text>
+
+  <!-- ========================================================= -->
+  <!-- BUSES PERIMETRALES DE ALIMENTACION (+12V Y GND COMUN)     -->
+  <!-- ========================================================= -->
+  <!-- +12V Potencia (Rojo): Fuente -> x=1178 (div, rele) y por abajo (y=720) -> x=22 (M1..M4) -->
+  <polyline class="wire v12" points="1145,612 1178,612" />
+  <polyline class="wire v12" points="1145,318 1178,318 1178,720 22,720 22,124 55,124" />
+  <polyline class="wire v12" points="1145,464 1178,464" />
+  <polyline class="wire v12" points="22,272 55,272" />
+  <polyline class="wire v12" points="22,420 55,420" />
+  <polyline class="wire v12" points="22,568 55,568" />
+  <circle cx="1178" cy="464" r="3.5" fill="#dc2626" />
+  <circle cx="1178" cy="612" r="3.5" fill="#dc2626" />
+  <circle cx="22" cy="272" r="3.5" fill="#dc2626" />
+  <circle cx="22" cy="420" r="3.5" fill="#dc2626" />
+  <circle cx="22" cy="568" r="3.5" fill="#dc2626" />
+
+  <!-- GND Comun (Marron): Fuente -> x=1160 (ADS1115, div, rele) y por abajo (y=706) -> x=38 (M1..M4) -->
+  <polyline class="wire gnd" points="1145,646 1160,646" />
+  <polyline class="wire gnd" points="1145,130 1160,130 1160,706 38,706 38,148 55,148" />
+  <polyline class="wire gnd" points="1145,366 1160,366" />
+  <polyline class="wire gnd" points="1145,512 1160,512" />
+  <polyline class="wire gnd" points="38,296 55,296" />
+  <polyline class="wire gnd" points="38,444 55,444" />
+  <polyline class="wire gnd" points="38,592 55,592" />
+  <circle cx="1160" cy="366" r="3.5" fill="#78350f" />
+  <circle cx="1160" cy="512" r="3.5" fill="#78350f" />
+  <circle cx="1160" cy="646" r="3.5" fill="#78350f" />
+  <circle cx="38" cy="296" r="3.5" fill="#78350f" />
+  <circle cx="38" cy="444" r="3.5" fill="#78350f" />
+  <circle cx="38" cy="592" r="3.5" fill="#78350f" />
+
+  <!-- ========================================================= -->
+  <!-- COLUMNA IZQUIERDA: 4 CANALES MOTORES + ENCODERS (M1..M4)  -->
+  <!-- ========================================================= -->
+  <!-- M1 BASE (Q1) -->
+  <rect class="card" x="55" y="76" width="310" height="130" />
+  <rect x="55" y="76" width="310" height="30" fill="#eff6ff" stroke="#93c5fd" stroke-width="1.5" rx="8" />
+  <text class="hdr" x="68" y="96">M1 BASE (Q1 — JGY370 12V)</text>
+  <circle cx="55" cy="124" r="3.5" fill="#dc2626" /><text class="mod-pin" x="64" y="128">+12V</text>
+  <circle cx="55" cy="148" r="3.5" fill="#78350f" /><text class="mod-pin" x="64" y="152">GND</text>
+  <rect class="subcard" x="115" y="114" width="132" height="52" />
+  <text class="mod-pin" x="181" y="132" text-anchor="middle">Puente H (1.5A)</text>
+  <text class="subhdr" x="181" y="148" text-anchor="middle">+ Motor &amp; Enc 3.3V</text>
+  <text class="subhdr" x="64" y="192">IS1 -&gt; ADS1115 (A0)</text>
+  <text class="mod-pin" x="355" y="126" text-anchor="end">LPWM</text>
+  <text class="mod-pin" x="355" y="148" text-anchor="end">RPWM</text>
+  <text class="mod-pin" x="355" y="170" text-anchor="end">Enc A</text>
+  <text class="mod-pin" x="355" y="192" text-anchor="end">Enc B</text>
+  <polyline class="wire pwm-l" points="365,122 455,122" />
+  <polyline class="wire pwm-r" points="365,144 455,144" />
+  <polyline class="wire enc-a" points="365,166 455,166" />
+  <polyline class="wire enc-b" points="365,188 455,188" />
+
+  <!-- M2 HOMBRO (Q2) -->
+  <rect class="card" x="55" y="224" width="310" height="130" />
+  <rect x="55" y="224" width="310" height="30" fill="#eff6ff" stroke="#93c5fd" stroke-width="1.5" rx="8" />
+  <text class="hdr" x="68" y="244">M2 HOMBRO (Q2 — 555 31ZY 12V)</text>
+  <circle cx="55" cy="272" r="3.5" fill="#dc2626" /><text class="mod-pin" x="64" y="276">+12V</text>
+  <circle cx="55" cy="296" r="3.5" fill="#78350f" /><text class="mod-pin" x="64" y="300">GND</text>
+  <rect class="subcard" x="115" y="262" width="132" height="52" />
+  <text class="mod-pin" x="181" y="280" text-anchor="middle">Puente H (3A)</text>
+  <text class="subhdr" x="181" y="296" text-anchor="middle">+ Motor &amp; Enc 3.3V</text>
+  <text class="subhdr" x="64" y="340">IS2 -&gt; ADS1115 (A1)</text>
+  <text class="mod-pin" x="355" y="274" text-anchor="end">LPWM</text>
+  <text class="mod-pin" x="355" y="296" text-anchor="end">RPWM</text>
+  <text class="mod-pin" x="355" y="318" text-anchor="end">Enc A</text>
+  <text class="mod-pin" x="355" y="340" text-anchor="end">Enc B</text>
+  <polyline class="wire pwm-l" points="365,270 455,270" />
+  <polyline class="wire pwm-r" points="365,292 455,292" />
+  <polyline class="wire enc-a" points="365,314 455,314" />
+  <polyline class="wire enc-b" points="365,336 455,336" />
+
+  <!-- M3 CODO (Q3) -->
+  <rect class="card" x="55" y="372" width="310" height="130" />
+  <rect x="55" y="372" width="310" height="30" fill="#eff6ff" stroke="#93c5fd" stroke-width="1.5" rx="8" />
+  <text class="hdr" x="68" y="392">M3 CODO (Q3 — JGY370 12V)</text>
+  <circle cx="55" cy="420" r="3.5" fill="#dc2626" /><text class="mod-pin" x="64" y="424">+12V</text>
+  <circle cx="55" cy="444" r="3.5" fill="#78350f" /><text class="mod-pin" x="64" y="448">GND</text>
+  <rect class="subcard" x="115" y="410" width="132" height="52" />
+  <text class="mod-pin" x="181" y="428" text-anchor="middle">Puente H (1.5A)</text>
+  <text class="subhdr" x="181" y="444" text-anchor="middle">+ Motor &amp; Enc 3.3V</text>
+  <text class="subhdr" x="64" y="488">IS3 -&gt; ADS1115 (A2)</text>
+  <text class="mod-pin" x="355" y="422" text-anchor="end">LPWM</text>
+  <text class="mod-pin" x="355" y="444" text-anchor="end">RPWM</text>
+  <text class="mod-pin" x="355" y="466" text-anchor="end">Enc A</text>
+  <text class="mod-pin" x="355" y="488" text-anchor="end">Enc B</text>
+  <polyline class="wire pwm-l" points="365,418 455,418" />
+  <polyline class="wire pwm-r" points="365,440 455,440" />
+  <polyline class="wire enc-a" points="365,462 455,462" />
+  <polyline class="wire enc-b" points="365,484 455,484" />
+
+  <!-- M4 MUNECA (Q4) -->
+  <rect class="card" x="55" y="520" width="310" height="130" />
+  <rect x="55" y="520" width="310" height="30" fill="#eff6ff" stroke="#93c5fd" stroke-width="1.5" rx="8" />
+  <text class="hdr" x="68" y="540">M4 MUNECA (Q4 — JGY370 12V)</text>
+  <circle cx="55" cy="568" r="3.5" fill="#dc2626" /><text class="mod-pin" x="64" y="572">+12V</text>
+  <circle cx="55" cy="592" r="3.5" fill="#78350f" /><text class="mod-pin" x="64" y="596">GND</text>
+  <rect class="subcard" x="115" y="558" width="132" height="52" />
+  <text class="mod-pin" x="181" y="576" text-anchor="middle">Puente H (1.5A)</text>
+  <text class="subhdr" x="181" y="592" text-anchor="middle">+ Motor &amp; Enc 3.3V</text>
+  <text class="subhdr" x="64" y="636">IS4 -&gt; ADS1115 (A3)</text>
+  <text class="mod-pin" x="355" y="570" text-anchor="end">LPWM</text>
+  <text class="mod-pin" x="355" y="592" text-anchor="end">RPWM</text>
+  <text class="mod-pin" x="355" y="614" text-anchor="end">Enc A</text>
+  <text class="mod-pin" x="355" y="636" text-anchor="end">Enc B</text>
+  <polyline class="wire pwm-l" points="365,566 455,566" />
+  <polyline class="wire pwm-r" points="365,588 455,588" />
+  <polyline class="wire enc-a" points="365,610 455,610" />
+  <polyline class="wire enc-b" points="365,632 455,632" />
+
+  <!-- ========================================================= -->
+  <!-- MODULO CENTRAL: ESP32-S3 DEVKITC                          -->
+  <!-- ========================================================= -->
+  <rect x="555" y="72" width="90" height="34" rx="6" fill="#94a3b8" stroke="#334155" stroke-width="2" />
+  <text x="600" y="93" fill="#0f172a" font-size="11" font-weight="700" text-anchor="middle">USB-C (5V)</text>
+
+  <rect class="esp-body" x="455" y="104" width="290" height="566" />
+  <rect x="525" y="290" width="150" height="170" rx="6" fill="#475569" stroke="#94a3b8" stroke-width="1.5" />
+  <text x="600" y="362" fill="#f8fafc" font-size="14" font-weight="700" text-anchor="middle">ESP32-S3</text>
+  <text x="600" y="382" fill="#cbd5e1" font-size="11" text-anchor="middle">DevKitC (Controlador)</text>
+  <text x="600" y="400" fill="#cbd5e1" font-size="10.5" text-anchor="middle">PCNT 4x / PWM 20 kHz</text>
+  <text x="600" y="416" fill="#cbd5e1" font-size="10.5" text-anchor="middle">Cascada P-PI + Kalman</text>
+
+  <rect x="525" y="608" width="150" height="46" rx="4" fill="#0f172a" stroke="#64748b" stroke-width="1" />
+  <text x="600" y="635" fill="#94a3b8" font-size="11" font-weight="700" text-anchor="middle">ANTENA PCB</text>
+
+  <!-- Pines Columna Izquierda (M1..M4) -->
+  <g>
+    <circle cx="455" cy="122" r="4" fill="#2563eb" /><text class="pin-lbl" x="466" y="126">GPIO 7</text>
+    <circle cx="455" cy="144" r="4" fill="#0284c7" /><text class="pin-lbl" x="466" y="148">GPIO 6</text>
+    <circle cx="455" cy="166" r="4" fill="#ea580c" /><text class="pin-lbl" x="466" y="170">GPIO 14</text>
+    <circle cx="455" cy="188" r="4" fill="#d97706" /><text class="pin-lbl" x="466" y="192">GPIO 13</text>
+
+    <circle cx="455" cy="270" r="4" fill="#2563eb" /><text class="pin-lbl" x="466" y="274">GPIO 5</text>
+    <circle cx="455" cy="292" r="4" fill="#0284c7" /><text class="pin-lbl" x="466" y="296">GPIO 4</text>
+    <circle cx="455" cy="314" r="4" fill="#ea580c" /><text class="pin-lbl" x="466" y="318">GPIO 12</text>
+    <circle cx="455" cy="336" r="4" fill="#d97706" /><text class="pin-lbl" x="466" y="340">GPIO 11</text>
+
+    <circle cx="455" cy="418" r="4" fill="#2563eb" /><text class="pin-lbl" x="466" y="422">GPIO 16</text>
+    <circle cx="455" cy="440" r="4" fill="#0284c7" /><text class="pin-lbl" x="466" y="444">GPIO 15</text>
+    <circle cx="455" cy="462" r="4" fill="#ea580c" /><text class="pin-lbl" x="466" y="466">GPIO 47</text>
+    <circle cx="455" cy="484" r="4" fill="#d97706" /><text class="pin-lbl" x="466" y="488">GPIO 48</text>
+
+    <circle cx="455" cy="566" r="4" fill="#2563eb" /><text class="pin-lbl" x="466" y="570">GPIO 18</text>
+    <circle cx="455" cy="588" r="4" fill="#0284c7" /><text class="pin-lbl" x="466" y="592">GPIO 17</text>
+    <circle cx="455" cy="610" r="4" fill="#ea580c" /><text class="pin-lbl" x="466" y="614">GPIO 19</text>
+    <circle cx="455" cy="632" r="4" fill="#d97706" /><text class="pin-lbl" x="466" y="636">GPIO 20</text>
+  </g>
+
+  <!-- Pines Columna Derecha -->
+  <g>
+    <circle cx="745" cy="130" r="4" fill="#ef4444" /><text class="pin-lbl" x="734" y="134" text-anchor="end">3V3</text>
+    <circle cx="745" cy="164" r="4" fill="#16a34a" /><text class="pin-lbl" x="734" y="168" text-anchor="end">GPIO 8 (SDA)</text>
+    <circle cx="745" cy="198" r="4" fill="#059669" /><text class="pin-lbl" x="734" y="202" text-anchor="end">GPIO 9 (SCL)</text>
+    <circle cx="745" cy="340" r="4" fill="#ca8a04" /><text class="pin-lbl" x="734" y="344" text-anchor="end">GPIO 10 (ADC1)</text>
+    <circle cx="745" cy="486" r="4" fill="#7c3aed" /><text class="pin-lbl" x="734" y="490" text-anchor="end">GPIO 2 (OUT)</text>
+    <circle cx="745" cy="634" r="4" fill="#78350f" /><text class="pin-lbl" x="734" y="638" text-anchor="end">GND</text>
+  </g>
+
+  <!-- ========================================================= -->
+  <!-- COLUMNA DERECHA: ADS1115, DIVISOR, RELE/IMAN Y FUENTE 12V -->
+  <!-- ========================================================= -->
+  <!-- 1. SENSADO DE CORRIENTE (ADS1115) -->
+  <rect class="card" x="845" y="76" width="300" height="168" />
+  <rect x="845" y="76" width="300" height="30" fill="#f0fdf4" stroke="#86efac" stroke-width="1.5" rx="8" />
+  <text class="hdr" x="858" y="96">SENSADO CORRIENTE (ADS1115 0x48)</text>
+
+  <text class="mod-pin" x="857" y="134">VDD (3.3V)</text>
+  <text class="mod-pin" x="857" y="168">SDA (I2C 400kHz)</text>
+  <text class="mod-pin" x="857" y="202">SCL (I2C 400kHz)</text>
+  <circle cx="1145" cy="130" r="3.5" fill="#78350f" />
+  <text class="mod-pin" x="1134" y="134" text-anchor="end">GND</text>
+  <rect class="subcard" x="1008" y="150" width="124" height="78" />
+  <text class="mod-pin" x="1070" y="168" text-anchor="middle">Entradas IS</text>
+  <text class="subhdr" x="1070" y="185" text-anchor="middle">A0 &lt;- IS1 (M1)</text>
+  <text class="subhdr" x="1070" y="201" text-anchor="middle">A1..A2 &lt;- IS2..IS3</text>
+  <text class="subhdr" x="1070" y="217" text-anchor="middle">A3 &lt;- IS4 (M4)</text>
+
+  <polyline class="wire v33" points="745,130 845,130" />
+  <polyline class="wire i2c-sda" points="745,164 845,164" />
+  <polyline class="wire i2c-scl" points="745,198 845,198" />
+
+  <!-- 2. DIVISOR RESISTIVO (VOLTAJE FUENTE) -->
+  <rect class="card" x="845" y="266" width="300" height="124" />
+  <rect x="845" y="266" width="300" height="30" fill="#fefce8" stroke="#fde047" stroke-width="1.5" rx="8" />
+  <text class="hdr" x="858" y="286">DIVISOR RESISTIVO (FUENTE 12V)</text>
+
+  <text class="mod-pin" x="857" y="344">V_ADC (&lt;3.3V)</text>
+  <text class="subhdr" x="857" y="368">Factor 7.66 (sin 3V3)</text>
+  <!-- Simbolo simple de divisor R1/R2 -->
+  <line x1="1040" y1="318" x2="1040" y2="326" stroke="#334155" stroke-width="2" />
+  <rect x="1032" y="326" width="16" height="12" fill="#f1f5f9" stroke="#334155" stroke-width="1.5" />
+  <line x1="1040" y1="338" x2="1040" y2="346" stroke="#334155" stroke-width="2" />
+  <rect x="1032" y="346" width="16" height="12" fill="#f1f5f9" stroke="#334155" stroke-width="1.5" />
+  <line x1="1040" y1="358" x2="1040" y2="366" stroke="#334155" stroke-width="2" />
+  <line x1="1008" y1="340" x2="1040" y2="340" stroke="#ca8a04" stroke-width="2" />
+  <line x1="1040" y1="318" x2="1095" y2="318" stroke="#dc2626" stroke-width="2" />
+  <line x1="1040" y1="366" x2="1095" y2="366" stroke="#78350f" stroke-width="2" />
+  <circle cx="1145" cy="318" r="3.5" fill="#dc2626" /><text class="mod-pin" x="1134" y="322" text-anchor="end">+12V</text>
+  <circle cx="1145" cy="366" r="3.5" fill="#78350f" /><text class="mod-pin" x="1134" y="370" text-anchor="end">GND</text>
+  <polyline class="wire adc" points="745,340 845,340" />
+
+  <!-- 3. MODULO RELE + ELECTROIMAN 12V -->
+  <rect class="card" x="845" y="412" width="300" height="124" />
+  <rect x="845" y="412" width="300" height="30" fill="#faf5ff" stroke="#d8b4fe" stroke-width="1.5" rx="8" />
+  <text class="hdr" x="858" y="432">MODULO RELE + ELECTROIMAN 12V</text>
+
+  <text class="mod-pin" x="857" y="490">IN (E1 / E0)</text>
+  <rect class="subcard" x="965" y="458" width="115" height="58" />
+  <text class="mod-pin" x="1022" y="482" text-anchor="middle">Etapa Rele</text>
+  <text class="subhdr" x="1022" y="500" text-anchor="middle">-&gt; Bobina TCP</text>
+  <circle cx="1145" cy="464" r="3.5" fill="#dc2626" /><text class="mod-pin" x="1134" y="468" text-anchor="end">+12V</text>
+  <circle cx="1145" cy="512" r="3.5" fill="#78350f" /><text class="mod-pin" x="1134" y="516" text-anchor="end">GND</text>
+  <polyline class="wire relay" points="745,486 845,486" />
+
+  <!-- 4. FUENTE DE ALIMENTACION DC 12V (5A) -->
+  <rect class="card" x="845" y="558" width="300" height="112" />
+  <rect x="845" y="558" width="300" height="30" fill="#fef2f2" stroke="#fca5a5" stroke-width="1.5" rx="8" />
+  <text class="hdr" x="858" y="578">FUENTE DE ALIMENTACION DC 12V (5A)</text>
+
+  <text class="mod-pin" x="857" y="638">GND Comun</text>
+  <text class="subhdr" x="995" y="615" text-anchor="middle">Potencia Motores</text>
+  <text class="subhdr" x="995" y="632" text-anchor="middle">+ Electroiman</text>
+  <circle cx="1145" cy="612" r="3.5" fill="#dc2626" /><text class="mod-pin" x="1134" y="616" text-anchor="end">+12V OUT</text>
+  <circle cx="1145" cy="646" r="3.5" fill="#78350f" /><text class="mod-pin" x="1134" y="650" text-anchor="end">GND OUT</text>
+  <polyline class="wire gnd" points="745,634 845,634" />
+
+  <!-- ========================================================= -->
+  <!-- CAJETIN INFERIOR DE LEYENDA                               -->
+  <!-- ========================================================= -->
+  <rect class="card" x="35" y="734" width="1130" height="62" />
+  <line class="wire v12" x1="55" y1="754" x2="88" y2="754" />
+  <text class="note-txt" x="95" y="758">+12V Potencia</text>
+
+  <line class="wire gnd" x1="205" y1="754" x2="238" y2="754" />
+  <text class="note-txt" x="245" y="758">GND Comun</text>
+
+  <line class="wire pwm-l" x1="345" y1="754" x2="378" y2="754" />
+  <text class="note-txt" x="385" y="758">PWM 20 kHz (LPWM/RPWM)</text>
+
+  <line class="wire enc-a" x1="560" y1="754" x2="593" y2="754" />
+  <text class="note-txt" x="600" y="758">Encoders A/B (PCNT 4x)</text>
+
+  <line class="wire i2c-sda" x1="765" y1="754" x2="798" y2="754" />
+  <text class="note-txt" x="805" y="758">I2C / 3.3V</text>
+
+  <line class="wire adc" x1="900" y1="754" x2="933" y2="754" />
+  <text class="note-txt" x="940" y="758">ADC Fuente</text>
+
+  <line class="wire relay" x1="1038" y1="754" x2="1071" y2="754" />
+  <text class="note-txt" x="1078" y="758">Rele TCP</text>
+
+  <text class="subhdr" x="55" y="782">Logica de la ESP32-S3 alimentada via USB-C (5V) compartiendo GND comun con la fuente de 12V. Los encoders operan a 3.3V y las entradas A0..A3 del ADS1115 reciben la senal IS de cada puente H.</text>
+</svg>

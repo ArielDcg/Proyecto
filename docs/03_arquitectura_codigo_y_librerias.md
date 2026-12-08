@@ -119,7 +119,22 @@ if diff_vel >= self._dt_vel_us:  # 2 500 us -> 400 Hz
 
 ### 3.3 Abstracción de Hardware y Consola ([`systemconfig.py`](../brazo_esp32s3/systemconfig.py), [`menumanager.py`](../brazo_esp32s3/menumanager.py))
 * `SystemConfig` encapsula el periférico `PCNT` (`Encoder`), los canales PWM de `20 kHz`, lectura de corriente con `ADS1115`, voltaje de fuente y respaldo automático cada `5 s` en `NVS`.
-* `MenuManager` usa `select.poll()` sobre `sys.stdin` para interpretar comandos (`S`, `Z1..Z4`, `MA`, `MJ`, `ML`, `H`, `HZ`, `E1/E0`) sin bloquear el lazo de `100 Hz` y supervisa sobrecorrientes cada `50 ms` (`revisarColisiones`).
+* `MenuManager` usa `select.poll()` sobre `sys.stdin` para interpretar comandos sin bloquear el lazo de `100 Hz` y supervisa sobrecorrientes cada `50 ms` (`revisarColisiones`).
+
+#### Protocolo de comandos compartido (`MenuManager` ↔ `CommandBridge`)
+
+| Comando | Parámetros | Acción en el brazo |
+| :--- | :--- | :--- |
+| **`S`** | — | Parada de emergencia inmediata de los 4 ejes |
+| **`Z1`..`Z4`** | — | Fija el cero mecánico actual de la articulación `1..4` en `NVS` |
+| **`H`** / **`HZ`** | `vel` (`°/s`) | Mueve a **Home Operativo** (`[-90, 90, -90, 90]`) o **Home Cero** (`[0, 0, 0, 0]`) |
+| **`MA`** | `q1 q2 q3 q4 vel` | Movimiento articular con trayectoria quíntica (`°` y `°/s`) |
+| **`MJ`** | `x y z vel phi` | Movimiento punto a punto por cinemática inversa (`mm`, `mm/s`, `°`) |
+| **`ML`** | `x y z vel phi` | Trayectoria rectilínea interpolada en espacio cartesiano |
+| **`E1`** / **`E0`** | — | Activa o desactiva el electroimán (`GPIO 2`) |
+| **`HELP`** | — | Muestra la lista completa de comandos y diagnóstico en Serial |
+
+> **Nota sobre módulos de extensión en `brazo_esp32s3/`:** los archivos `wifimanager.py`, `menucontroller.py`, `menuview.py` y `st7789.py` se mantienen como base modular para futuras ampliaciones (servidor HTTP `/datos` y `/cmd` o pantalla local), sin afectar la operación por consola Serial ni el mando portátil.
 
 ---
 
