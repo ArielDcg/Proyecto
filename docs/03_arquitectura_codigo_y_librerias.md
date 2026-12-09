@@ -60,6 +60,18 @@ Todo el sistema se apoya en **módulos estándar integrados en el firmware de Mi
 | **`math`** | Ambos | Trigonometría (`sin`, `cos`, `atan2`, `sqrt`, `exp`) para cinemática `DH`/IK, Jacobiano y fricción de Stribeck. |
 | **`ads1x15` *(opcional)*** | `ESP32-S3` | Driver I2C para el ADC externo de 16 bits `ADS1115` (importado de forma protegida con `try/except ImportError`). |
 
+### 2.1 Comparativa de Librerías: C++ / Arduino (`CodigoOriginalArduino/`) vs. MicroPython
+
+| Subsistema / Tarea | C++ / Arduino (Referencia) | MicroPython (Implementación actual) | Ventaja / Equivalencia técnica |
+| :--- | :--- | :--- | :--- |
+| **Encoders cuadratura** | `ESP32Encoder.h` (`attachFullQuad`) | `machine.Encoder` (`PCNT 4x`) | Conteo hardware directo (`filter_ns=1000`, hasta `44,000 PPR`) sin interrumpir CPU |
+| **Actuación PWM** | `ledcSetup` / `ServoEasing.hpp` | `machine.PWM` (`20 kHz`, `duty_u16`) | 8 canales inaudibles nativos sin dependencias externas |
+| **Álgebra y cinemática** | `ArduinoEigenDense.h` (`Eigen`) | `math` + Python puro (`kinematic.py`) | `DH`, `IK`, Gauss-Jordan y `DLS` sin compilar `ulab` ni sobrecargar flash |
+| **Pantalla TFT SPI** | `Adafruit_GFX` + `Adafruit_ST7789` + `SPI.h` | `machine.SPI(2)` + `framebuf` | Driver ligero `MandoTFT` con caché diferencial (`40–228` escrituras/paso) |
+| **Teclado, ADC e I2C** | `Keypad.h` + `Wire.h` + `analogRead` | `machine.Pin(PULL_UP)` + `ADC` + `I2C` | API unificada en `machine` para `ZRX-543`, `ADC1 3.3V` y `ADS1115` |
+| **Persistencia flash** | `Preferences.h` | `esp32.NVS` + `ustruct` | Guardado binario de ceros de encoders y ganancias `P–PI` cada `5 s` |
+| **Tiempo real y Serial** | `micros()` + `Serial.available()` | `utime.ticks_us()` + `uselect.poll()` | Temporización segura ante desborde y consola asíncrona sin frenar `400 Hz` |
+
 ---
 
 ## 3. Código del Controlador del Brazo (`brazo_esp32s3/`)
