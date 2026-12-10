@@ -65,7 +65,9 @@ Guía consolidada de construcción, lista de materiales (BOM), ensamble mecánic
 
 ### Piezas principales del ensamble
 * **Actuadores y transmisión:** `3×` Motor `JGY370`, `1×` Motor `555 31ZY`, `1×` Plato giratorio *Lazy Susan* `7,2 cm`, `4×` Brida *D-Shaft* `6 mm`, `1×` Brida *D-Shaft* `8 mm`.
-* **Piezas impresas en 3D:** `Soporte Base`, `Soporte Hombro`, `Articulación Hombro`, `Extensor Hombro`, `Articulación Codo` y `Articulación Muñeca`.
+* **Piezas impresas en 3D (archivos en [`cad/`](../cad/)):**
+  * Estructura: [`01_base.stl`](../cad/01_base.stl), [`02_soporte_hombro.stl`](../cad/02_soporte_hombro.stl), [`03_articulacion_hombro.stl`](../cad/03_articulacion_hombro.stl), [`04_extensor_hombro.stl`](../cad/04_extensor_hombro.stl), [`05_articulacion_codo.stl`](../cad/05_articulacion_codo.stl) y [`06_articulacion_muneca.stl`](../cad/06_articulacion_muneca.stl).
+  * Herramientas TCP: [`07_tool_calibracion.stl`](../cad/07_tool_calibracion.stl) y [`08_tool_electroiman.stl`](../cad/08_tool_electroiman.stl).
 
 ### Paso 1 — Ensamble de Base
 1. **Fijación del motor de base:** Atornille un motor `JGY370` en la pieza **Soporte Base** siguiendo exactamente la orientación de la figura.

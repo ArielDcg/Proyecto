@@ -59,6 +59,9 @@ Sistema de control e interfaz física (**Teach Pendant**) para un **brazo robót
 
 ```text
 Proyecto/
+├── cad/                                          # Modelos 3D (.stl) del brazo y herramientas en orden de ensamble
+│   ├── 01_base.stl .. 06_articulacion_muneca.stl
+│   └── 07_tool_calibracion.stl, 08_tool_electroiman.stl
 ├── docs/                                         # Documentacion unificada, imagenes y esquematicos SVG
 │   ├── img/                                      # Fotos del brazo y 16 figuras del manual de ensamble
 │   ├── esquematico_brazo_esp32s3.svg
